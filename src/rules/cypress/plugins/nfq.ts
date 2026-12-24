@@ -1,4 +1,4 @@
 export const nfqPluginRules = {
-    '@nfq/cypress-mount-hook': 'error',
+    '@nfq/cypress-mount-hook': 'off',
     '@nfq/require-getcy': 'warn'
 };
