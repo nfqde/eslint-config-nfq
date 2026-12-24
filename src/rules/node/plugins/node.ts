@@ -1,3 +1,5 @@
+const nodeProtocolMessage = 'Import Node built-ins by their plain name (crypto instead of node:crypto).';
+
 export const nodeRules = {
     'n/callback-return': 'off',
     'n/exports-style': ['error', 'module.exports'],
@@ -17,8 +19,24 @@ export const nodeRules = {
     'n/no-path-concat': 'error',
     'n/no-process-env': 'off',
     'n/no-process-exit': 'off',
-    'n/no-restricted-import': 'off',
-    'n/no-restricted-require': 'off',
+    'n/no-restricted-import': [
+        'error',
+        [
+            {
+                message: nodeProtocolMessage,
+                name: ['node:*']
+            }
+        ]
+    ],
+    'n/no-restricted-require': [
+        'error',
+        [
+            {
+                message: nodeProtocolMessage,
+                name: ['node:*']
+            }
+        ]
+    ],
     'n/no-sync': 'warn',
     'n/no-top-level-await': 'error',
     'n/no-unpublished-bin': 'off',
