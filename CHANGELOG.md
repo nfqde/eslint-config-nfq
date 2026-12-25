@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.3.0](https://github.com/nfqde/eslint-config-nfq/compare/v4.2.1...v4.3.0) (2026-12-25)
+
+
+### Features
+
+* **Stylistic:** Update to the new stylistic list rule, update component-shape rule for keyframes ([#70](https://github.com/nfqde/eslint-config-nfq/issues/70)) ([47c1245](https://github.com/nfqde/eslint-config-nfq/commit/47c124557b86b419645935dcac23d6992de72577))
+
 ### [4.2.1](https://github.com/nfqde/eslint-config-nfq/compare/v4.0.1...v4.2.1) (2026-12-24)
 
 
