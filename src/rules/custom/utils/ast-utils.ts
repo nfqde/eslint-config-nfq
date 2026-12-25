@@ -48,7 +48,6 @@ export const getStaticPropertyName = (node: AstNode): string | null => {
             return String(prop.value);
         case 'TemplateLiteral':
             if (prop.expressions.length === 0 && prop.quasis.length === 1) {
-                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
                 return prop.quasis[0].value.cooked ?? null;
             }
             break;
@@ -188,7 +187,7 @@ export const isSpecificMemberAccess = (
         return false;
     }
 
-    if (objectName && !isSpecificId(checkNode.object as AstNode, objectName)) {
+    if (objectName && !isSpecificId(checkNode.object, objectName)) {
         return false;
     }
 

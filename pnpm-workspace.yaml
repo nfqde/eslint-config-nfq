@@ -1,0 +1,9 @@
+allowBuilds:
+  core-js: false
+  cypress: false
+  esbuild: false
+  yarn: false
+minimumReleaseAgeExclude:
+  - eslint-plugin-jsdoc@65.10.1
+  - webpack-cli@8.0.0
+  - webpack@5.114.4

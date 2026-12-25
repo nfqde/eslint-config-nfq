@@ -15,4 +15,4 @@ export {
     reactRules,
     reactA11y,
     reactHooks
-}
+};

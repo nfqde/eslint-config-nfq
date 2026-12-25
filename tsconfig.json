@@ -1,8 +1,6 @@
 {
   "compilerOptions": {
     "allowJs": true,
-    "baseUrl": "./",
-    "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "incremental": true,
     "isolatedModules": false,
@@ -10,15 +8,13 @@
     "lib": ["dom", "dom.iterable", "esnext"],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "noEmit": true,
     "noImplicitAny": true,
     "paths": {},
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": true,
-    "declarationDir": "types",
-    "declaration": true,
-    "emitDeclarationOnly": true,
     "target": "es6",
     "types": ["node", "cypress"]
   },
@@ -30,6 +26,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "eslint.config.mjs",
+    "rollup.config.mjs",
     "globalTypes/**/*.d.ts"
   ],
   "exclude": ["node_modules", "dist"]

@@ -169,7 +169,7 @@ export const noEmptyLinesInObjects = createRule({
                 }
                 const objectNode = node;
 
-                checkBlockMembers(objectNode, objectNode.properties as TSESTree.Node[]);
+                checkBlockMembers(objectNode, objectNode.properties);
             }
         };
 

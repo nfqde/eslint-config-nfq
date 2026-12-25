@@ -13,7 +13,7 @@ import {
 } from './utils/component-file-structure-utils';
 
 import type {ComponentInfo} from './utils/component-file-structure-utils';
-import type {TSESLint, TSESTree} from '@typescript-eslint/utils';
+import type {TSESTree} from '@typescript-eslint/utils';
 
 const createRule = ESLintUtils.RuleCreator(
     name => `https://github.com/nfqde/eslint-config-nfq/blob/master/docs/rules/${name}.md`
@@ -100,7 +100,7 @@ export const componentFileStructure = createRule<[], MessageIds>({
         const typeDeclarations = new Map<string, TSESTree.Node>();
 
         for (const statement of programBody) {
-            const info = getTypeDeclarationInfo(statement as TSESTree.Statement);
+            const info = getTypeDeclarationInfo(statement);
 
             if (info) {
                 typeDeclarations.set(info.name, info.statement);
@@ -174,9 +174,9 @@ export const componentFileStructure = createRule<[], MessageIds>({
         };
 
         const hasDefaultExport = programBody
-            .some(statement => isDefaultComponentExport(statement as TSESTree.Statement, componentName));
+            .some(statement => isDefaultComponentExport(statement, componentName));
         const hasLayoutAssignment = programBody
-            .some(statement => isPageLayoutAssignment(statement as TSESTree.Statement));
+            .some(statement => isPageLayoutAssignment(statement));
         const isPageComponent = hasDefaultExport && (hasLayoutAssignment || isPageType());
 
         /**
@@ -370,6 +370,13 @@ export const componentFileStructure = createRule<[], MessageIds>({
                 isStyledDeclaration(statement)
                 || isStyledFactoryDeclaration(statement)
                 || isNonPropsTypeDeclaration(statement)
+                || (statement.type === 'VariableDeclaration'
+                    && statement.range[0] > componentInfo.statement.range[0]
+                    && statement.declarations.some(declarator => (
+                        declarator.init?.type === 'TaggedTemplateExpression'
+                        && declarator.init.tag.type === 'Identifier'
+                        && declarator.init.tag.name === 'keyframes'
+                    )))
             ) {
                 // eslint-disable-next-line @nfq/no-magic-numbers
                 return 7;
@@ -485,7 +492,7 @@ export const componentFileStructure = createRule<[], MessageIds>({
                 let hasNamedExport = false;
 
                 for (const statement of programBody) {
-                    const section = sectionForStatement(statement as TSESTree.Statement);
+                    const section = sectionForStatement(statement);
 
                     // eslint-disable-next-line @nfq/no-magic-numbers
                     if (section === 5) {
@@ -505,7 +512,7 @@ export const componentFileStructure = createRule<[], MessageIds>({
                         context.report({
                             data: {
                                 current: getSectionLabel(section),
-                                currentName: getStatementName(statement as TSESTree.Statement, section),
+                                currentName: getStatementName(statement, section),
                                 order: ORDER_MESSAGE,
                                 previous: getSectionLabel(lastSection),
                                 previousName: lastSectionName || getSectionLabel(lastSection)
@@ -515,7 +522,7 @@ export const componentFileStructure = createRule<[], MessageIds>({
                         });
                     } else {
                         lastSection = section;
-                        lastSectionName = getStatementName(statement as TSESTree.Statement, section);
+                        lastSectionName = getStatementName(statement, section);
                     }
                 }
 
@@ -535,6 +542,6 @@ export const componentFileStructure = createRule<[], MessageIds>({
                     });
                 }
             }
-        } as TSESLint.RuleListener;
+        };
     }
 });

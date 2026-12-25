@@ -15,9 +15,7 @@ import pluginNoUnsanitized from 'eslint-plugin-no-unsanitized';
 import pluginPromise from 'eslint-plugin-promise';
 import pluginReact from 'eslint-plugin-react';
 import pluginReactHooks from 'eslint-plugin-react-hooks';
-// @ts-expect-error
 import pluginRedos from 'eslint-plugin-redos';
-// @ts-expect-error
 import pluginSecurity from 'eslint-plugin-security';
 // @ts-expect-error
 import pluginSortDestructureKeys from 'eslint-plugin-sort-destructure-keys';

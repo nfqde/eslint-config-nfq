@@ -339,11 +339,11 @@ export const containsMockComponent = (node: TSESTree.Node | null | undefined): b
             return true;
         }
 
-        return node.children.some(child => containsMockComponent(child as TSESTree.Node));
+        return node.children.some(child => containsMockComponent(child));
     }
 
     if (node.type === 'JSXFragment') {
-        return node.children.some(child => containsMockComponent(child as TSESTree.Node));
+        return node.children.some(child => containsMockComponent(child));
     }
 
     return false;
@@ -375,7 +375,7 @@ export const hasMountWithMock = (node: TSESTree.Node): boolean => {
         return false;
     }
 
-    return containsMockComponent(node.arguments[0] as TSESTree.Node);
+    return containsMockComponent(node.arguments[0]);
 };
 
 /**
@@ -498,7 +498,7 @@ export const walk = (node: TSESTree.Node, visitor: (child: TSESTree.Node) => voi
             if (Array.isArray(value)) {
                 for (const item of value) {
                     if (item && typeof item === 'object' && 'type' in item) {
-                        stack.push(item as TSESTree.Node);
+                        stack.push(item);
                     }
                 }
             } else if ('type' in value) {

@@ -1,8 +1,18 @@
 export {};
 
 /**
+ * Builds the repository-relative path to a fixture file used by the `component-file-structure` rule tests.
+ * It prefixes the given file name with the shared fixture directory so that each test case only has to name the file.
+ * Each test case passes the returned path as its `filename`, so the rule sees the fixture's real location.
  *
- * @param name
+ * @param name The fixture file name inside the `component-file-structure` fixture folder, including its extension.
+ * @returns The fixture path relative to the repository root.
+ *
+ * @example
+ * ```tsx
+ * const filename = fixture('valid.tsx');
+ * // => 'cypress/fixtures/rules/component-file-structure/valid.tsx'
+ * ```
  */
 const fixture = (name: string) => `cypress/fixtures/rules/component-file-structure/${name}`;
 
@@ -124,6 +134,17 @@ describe('component-file-structure', () => {
             {
                 filename: fixture('valid-withComponent.tsx'),
                 name: 'valid withComponent styled'
+            }
+        ]
+    }));
+
+    it('accepts keyframes between styled components', () => cy.runRuleTester({
+        invalid: [],
+        ruleName: 'component-file-structure',
+        valid: [
+            {
+                filename: fixture('valid-styled-keyframes.tsx'),
+                name: 'styled keyframes'
             }
         ]
     }));

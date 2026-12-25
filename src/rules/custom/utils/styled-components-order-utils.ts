@@ -115,7 +115,10 @@ export const getTagDependencies = (
                 const unwrapped = unwrapExpression(arg);
 
                 if (ASTUtils.isIdentifier(unwrapped)) {
-                    deps.push({name: unwrapped.name, node: unwrapped});
+                    deps.push({
+                        name: unwrapped.name,
+                        node: unwrapped
+                    });
                 }
             }
         }
@@ -172,6 +175,6 @@ export const unwrapTypeStatement = (node: TSESTree.Node): TSESTree.Node | null =
  * const sorted = compareBy(items, (a, b) => a.value - b.value);
  * ```
  */
-export const compareBy = <T,>(items: T[], compare: (left: T, right: T) => number) => (
+export const compareBy = <T>(items: T[], compare: (left: T, right: T) => number) => (
     items.sort(compare)
 );

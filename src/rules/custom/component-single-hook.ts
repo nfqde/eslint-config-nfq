@@ -7,8 +7,6 @@ import {
     isGuardClause
 } from './utils/component-single-hook-utils';
 
-import type {TSESLint} from '@typescript-eslint/utils';
-
 const createRule = ESLintUtils.RuleCreator(
     name => `https://github.com/nfqde/eslint-config-nfq/blob/master/docs/rules/${name}.md`
 );
@@ -114,6 +112,6 @@ export const componentSingleHook = createRule<[], MessageIds>({
                     }
                 }
             }
-        } as TSESLint.RuleListener;
+        };
     }
 });

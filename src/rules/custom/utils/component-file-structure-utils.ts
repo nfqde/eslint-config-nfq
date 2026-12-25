@@ -62,7 +62,7 @@ export const containsJsx = (node: TSESTree.Node | null | undefined): boolean => 
             if (Array.isArray(value)) {
                 for (const item of value) {
                     if (item && typeof item === 'object' && 'type' in item) {
-                        stack.push(item as TSESTree.Node);
+                        stack.push(item);
                     }
                 }
             } else if ('type' in value) {
@@ -279,6 +279,7 @@ const getForwardRefPropsType = (expression: TSESTree.Expression): TSESTree.Node 
  * const info = getComponentInfoFromStatement(statement);
  * ```
  */
+// eslint-disable-next-line complexity
 export const getComponentInfoFromStatement = (node: TSESTree.Statement): ComponentInfo | null => {
     if (node.type === 'FunctionDeclaration' && isUppercaseName(node.id.name)) {
         if (!containsJsx(node.body)) {
@@ -508,7 +509,7 @@ export const isStyledDeclaration = (node: TSESTree.Statement) => {
 
         if (current.type === 'MemberExpression') {
             return current.object.type !== 'Super'
-                && isStyledTagExpression(current.object as TSESTree.Expression);
+                && isStyledTagExpression(current.object);
         }
 
         if (current.type === 'CallExpression') {
@@ -516,7 +517,7 @@ export const isStyledDeclaration = (node: TSESTree.Statement) => {
                 return false;
             }
 
-            return isStyledTagExpression(current.callee as TSESTree.Expression);
+            return isStyledTagExpression(current.callee);
         }
 
         return false;
@@ -682,7 +683,7 @@ export const collectTypeReferences = (typeNode: TSESTree.Node, names: Set<string
         if (Array.isArray(value)) {
             for (const item of value) {
                 if (item && typeof item === 'object') {
-                    collectTypeReferences(item as TSESTree.Node, names);
+                    collectTypeReferences(item, names);
                 }
             }
         } else {

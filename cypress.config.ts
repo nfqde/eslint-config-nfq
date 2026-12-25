@@ -16,7 +16,8 @@ export default defineConfig({
              * @returns Webpack configuration.
              */
             webpackConfig() {
-                const config: Configuration = {
+                const config: Configuration & {devServer: {allowedHosts: 'all'}} = {
+                    devServer: {allowedHosts: 'all'},
                     module: {
                         rules: [
                             {

@@ -21,7 +21,7 @@ export const unwrapExpression = (expression: TSESTree.Expression): TSESTree.Expr
         || current.type === 'TSNonNullExpression'
         || current.type === 'TSInstantiationExpression'
     ) {
-        current = current.expression as TSESTree.Expression;
+        current = current.expression;
     }
 
     return current;
