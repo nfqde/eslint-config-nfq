@@ -103,7 +103,7 @@ export const importRules = {
             caseSensitive: true,
             caseSensitiveStrict: false,
             commonjs: true,
-            ignore: ['@app/features'],
+            ignore: ['@app/features']
         }
     ],
     'import/no-unused-modules': [

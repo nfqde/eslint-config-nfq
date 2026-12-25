@@ -1,8 +1,18 @@
 export {};
 
 /**
+ * Builds the repository-relative path to a fixture file used by the `cypress-mount-hook` rule tests.
+ * It prefixes the given file name with the shared fixture directory so that each test case only has to name the file.
+ * Each test case passes the returned path as its `filename`, so the rule sees the fixture's real location.
  *
- * @param name
+ * @param name The fixture file name inside the `cypress-mount-hook` fixture folder, including its extension.
+ * @returns The fixture path relative to the repository root.
+ *
+ * @example
+ * ```tsx
+ * const filename = fixture('valid-mount-hook.tsx');
+ * // => 'cypress/fixtures/rules/cypress-mount-hook/valid-mount-hook.tsx'
+ * ```
  */
 const fixture = (name: string) => `cypress/fixtures/rules/cypress-mount-hook/${name}`;
 

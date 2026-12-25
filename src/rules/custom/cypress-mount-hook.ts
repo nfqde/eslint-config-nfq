@@ -143,7 +143,7 @@ export const cypressMountHook = createRule<[], MessageIds>({
                         continue;
                     }
 
-                    const validCallback = isThenCallbackValid(firstThen.arguments[0] as TSESTree.Node | undefined);
+                    const validCallback = isThenCallbackValid(firstThen.arguments[0]);
 
                     if (!validCallback) {
                         context.report({

@@ -18,6 +18,21 @@ export const isUppercaseName = (name: string) => (/^[A-Z]/u).test(name);
 
 const COMPONENT_WRAPPERS = new Set(['observer', 'memo', 'forwardRef']);
 
+/**
+ * Checks whether a callee expression refers to a known component wrapper such as `memo`, `forwardRef` or `observer`.
+ * It first strips optional chains, `as` casts, non-null assertions and generic instantiations, then accepts either a
+ * bare identifier or a `React.*` member access.
+ * Any other callee shape, including member accesses on objects other than `React`, is treated as a non-wrapper.
+ *
+ * @param expression The callee expression of a call expression that should be inspected.
+ * @returns True when the callee is a known component wrapper, otherwise false.
+ *
+ * @example
+ * ```tsx
+ * // For `React.memo(() => null)` the callee `React.memo` returns true.
+ * const isWrapper = isComponentWrapperCall(callExpression.callee);
+ * ```
+ */
 const isComponentWrapperCall = (expression: TSESTree.Expression): boolean => {
     const callee = unwrapExpression(expression);
 

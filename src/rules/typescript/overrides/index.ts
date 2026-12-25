@@ -12,4 +12,4 @@ export {
     eslint as typescriptEslintRules,
     react as typescriptReactRules,
     security as typescriptSecurityRules
-}
+};

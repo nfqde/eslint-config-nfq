@@ -134,7 +134,7 @@ export const unwrapExpression = (node: TSESTree.Expression): TSESTree.Expression
         || current.type === AST_NODE_TYPES.TSAsExpression
         || current.type === AST_NODE_TYPES.TSTypeAssertion
     ) {
-        current = current.expression as TSESTree.Expression;
+        current = current.expression;
     }
 
     return current;
@@ -168,7 +168,7 @@ export const unwrapUsage = (node: TSESTree.Expression): unWrapReturn => {
         || parent.type === AST_NODE_TYPES.TSAsExpression
         || parent.type === AST_NODE_TYPES.TSTypeAssertion
     ) {
-        current = parent as TSESTree.Expression;
+        current = parent;
         parent = parent.parent;
     }
 

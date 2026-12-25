@@ -441,7 +441,7 @@ export const isMobxStoreFile = (program: TSESTree.Program) => {
             if (Array.isArray(value)) {
                 for (const child of value) {
                     if (child && typeof child === 'object' && 'type' in child) {
-                        stack.push(child as TSESTree.Node);
+                        stack.push(child);
                     }
                 }
             } else if ('type' in value) {

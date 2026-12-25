@@ -1,7 +1,4 @@
 export const stylistic = {
-    '@stylistic/array-bracket-newline': ['error', 'consistent'],
-    '@stylistic/array-bracket-spacing': ['error', 'never'],
-    '@stylistic/array-element-newline': ['error', 'consistent'],
     '@stylistic/arrow-parens': ['error', 'as-needed'],
     '@stylistic/arrow-spacing': ['error', {
         after: true,
@@ -36,9 +33,7 @@ export const stylistic = {
     '@stylistic/computed-property-spacing': ['error', 'never'],
     '@stylistic/dot-location': ['error', 'property'],
     '@stylistic/eol-last': ['error', 'never'],
-    '@stylistic/function-call-argument-newline': ['error', 'consistent'],
     '@stylistic/function-call-spacing': ['error', 'never'],
-    '@stylistic/function-paren-newline': ['error', 'consistent'],
     '@stylistic/generator-star-spacing': ['error', {
         after: true,
         before: false
@@ -114,6 +109,12 @@ export const stylistic = {
         'always',
         {exceptAfterSingleLine: false}
     ],
+    '@stylistic/list-style': ['error', {
+        empty: 'never',
+        multiLine: {minItems: 0},
+        overrides: {ObjectExpression: {singleLine: {maxItems: 1}}},
+        singleLine: {spacing: 'never'}
+    }],
     '@stylistic/max-len': [
         'error',
         {
@@ -174,21 +175,6 @@ export const stylistic = {
     '@stylistic/no-trailing-spaces': 'error',
     '@stylistic/no-whitespace-before-property': 'error',
     '@stylistic/nonblock-statement-body-position': ['error', 'beside', {overrides: {}}],
-    '@stylistic/object-curly-newline': [
-        'error', {
-            ExportDeclaration: {consistent: true},
-            ImportDeclaration: {consistent: true},
-            ObjectExpression: {
-                minProperties: 2,
-                multiline: true
-            },
-            ObjectPattern: {consistent: true},
-            TSEnumBody: {consistent: true},
-            TSInterfaceBody: {consistent: true},
-            TSTypeLiteral: {consistent: true}
-        }
-    ],
-    '@stylistic/object-curly-spacing': ['error', 'never'],
     '@stylistic/object-property-newline': 'off',
     '@stylistic/one-var-declaration-per-line': ['error', 'always'],
     '@stylistic/operator-linebreak': ['error', 'before'],

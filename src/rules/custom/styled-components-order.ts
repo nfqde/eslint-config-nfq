@@ -99,10 +99,10 @@ export const styledComponentsOrder = createRule<[], MessageIds>({
                 return null;
             }
 
-            let groupFirst: TSESTree.Node = statement as TSESTree.Node;
+            let groupFirst: TSESTree.Node = statement;
 
             for (let i = statementIndex - 1; i >= 0; i -= 1) {
-                const candidate = unwrapTypeStatement(body[i] as TSESTree.Node);
+                const candidate = unwrapTypeStatement(body[i]);
 
                 if (!candidate) {
                     break;
