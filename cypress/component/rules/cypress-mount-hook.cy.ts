@@ -1,285 +1,152 @@
 export {};
 
 /**
- * Builds the repository-relative path to a fixture file used by the `cypress-mount-hook` rule tests.
- * It prefixes the given file name with the shared fixture directory so that each test case only has to name the file.
- * Each test case passes the returned path as its `filename`, so the rule sees the fixture's real location.
+ * Builds a virtual file name for an inline test case of the `cypress-mount-hook` rule.
+ * Each test case gets its own name, so the parser treats every case as a separate file.
  *
- * @param name The fixture file name inside the `cypress-mount-hook` fixture folder, including its extension.
- * @returns The fixture path relative to the repository root.
+ * @param name The case name without extension.
+ * @returns The virtual file name.
  *
  * @example
  * ```tsx
- * const filename = fixture('valid-mount-hook.tsx');
- * // => 'cypress/fixtures/rules/cypress-mount-hook/valid-mount-hook.tsx'
+ * const filename = file('unwrapped'); // => '__virtual__/cypress-mount-hook/unwrapped.tsx'
  * ```
  */
-const fixture = (name: string) => `cypress/fixtures/rules/cypress-mount-hook/${name}`;
+const file = (name: string) => `__virtual__/cypress-mount-hook/${name}.tsx`;
+
+/**
+ * Wraps test code in an `it` block, because the rule only checks the bodies of `it` callbacks.
+ *
+ * @param code The statements of the test body.
+ * @returns The test source with the statements inside an `it` block.
+ *
+ * @example
+ * ```tsx
+ * const source = inIt('const counter = cy.mountHook(useCounter);');
+ * ```
+ */
+const inIt = (code: string) => `it('test', () => {\n${code}\n});\n`;
 
 describe('cypress-mount-hook', () => {
-    it('accepts valid mountHook usage', () => cy.runRuleTester({
+    it('accepts cy.mountHook with a hook or an arrow that only calls a hook', () => cy.runRuleTester({
         invalid: [],
         ruleName: 'cypress-mount-hook',
         valid: [
             {
-                filename: fixture('valid-mount-hook.tsx'),
-                name: 'valid mountHook'
+                code: inIt("const counter = cy.mountHook(useCounter);\ncounter().its('current').its('count').should('equal', 0);"),
+                filename: file('valid-hook-name'),
+                name: 'hook passed by name'
             },
             {
-                filename: fixture('valid-mount-hooks.tsx'),
-                name: 'valid mountHooks'
+                code: inIt('const field = cy.mountHook(() => useField(\'email\'), {observe: true, wrapper: hookElement => <Form id="contact">{hookElement}</Form>});'),
+                filename: file('valid-arrow-options'),
+                name: 'arrow with arguments and options'
             },
             {
-                filename: fixture('valid-mount-hook-invoke.tsx'),
-                name: 'valid mountHook invoke'
+                code: inIt('const value = cy.mountHook(() => {\n    return useValue(1);\n});'),
+                filename: file('valid-arrow-return'),
+                name: 'arrow with a single return'
             },
             {
-                filename: fixture('valid-mount-hooks-invoke.tsx'),
-                name: 'valid mountHooks invoke'
+                code: "const value = useOutside();\n\ndescribe('suite', () => {});\n",
+                filename: file('valid-outside-it'),
+                name: 'hook call outside an it block'
             }
         ]
     }));
 
-    it('reports unwrapped hook usage', () => cy.runRuleTester({
+    it('accepts cy.mountHooks with an array of hooks', () => cy.runRuleTester({
+        invalid: [],
+        ruleName: 'cypress-mount-hook',
+        valid: [
+            {
+                code: inIt('const hooks = cy.mountHooks([\n    () => useDebounce(func, 500),\n    () => useReducer((count: number) => count + 1, 0)\n]);'),
+                filename: file('valid-hooks-arrows'),
+                name: 'arrows'
+            },
+            {
+                code: inIt('const hooks = cy.mountHooks([useTooltipService, useTooltipServiceData], {observe: true});'),
+                filename: file('valid-hooks-names-options'),
+                name: 'hooks by name with options'
+            }
+        ]
+    }));
+
+    it('reports hook calls outside cy.mountHook(s)', () => cy.runRuleTester({
         invalid: [
             {
-                errors: [
-                    {messageId: 'unwrappedHook'}
-                ],
-                filename: fixture('invalid-unwrapped-hook.tsx'),
-                name: 'unwrapped hook'
+                code: inIt("const value = useMyHook('a');\ncy.wrap(value).should('exist');"),
+                errors: [{messageId: 'unwrappedHook'}],
+                filename: file('unwrapped'),
+                name: 'hook called in the test body'
+            },
+            {
+                code: inIt('const counter = cy.mountHook(useCounter);\ncounter().then(() => useOther());'),
+                errors: [{messageId: 'unwrappedHook'}],
+                filename: file('unwrapped-in-then'),
+                name: 'hook called in a then callback'
             }
         ],
         ruleName: 'cypress-mount-hook',
         valid: []
     }));
 
-    it('reports invalid mountHook arguments', () => cy.runRuleTester({
+    it('reports invalid cy.mountHook arguments', () => cy.runRuleTester({
         invalid: [
             {
-                errors: [
-                    {messageId: 'invalidHookArgument'},
-                    {messageId: 'unwrappedHook'}
-                ],
-                filename: fixture('invalid-arg.tsx'),
-                name: 'invalid arg'
+                code: inIt("const value = cy.mountHook(() => {\n    const result = useMyHook('a');\n\n    return result;\n});"),
+                errors: [{messageId: 'invalidHookArgument'}, {messageId: 'unwrappedHook'}],
+                filename: file('arrow-with-statements'),
+                name: 'arrow with more than a hook call'
+            },
+            {
+                code: inIt('const value = cy.mountHook(counter);'),
+                errors: [{messageId: 'invalidHookArgument'}],
+                filename: file('not-a-hook'),
+                name: 'identifier that is not a hook'
+            },
+            {
+                code: inIt('const value = cy.mountHook();'),
+                errors: [{messageId: 'invalidHookArgument'}],
+                filename: file('no-argument'),
+                name: 'no argument'
+            },
+            {
+                code: inIt('const value = cy.mountHook(useCounter, {}, extra);'),
+                errors: [{messageId: 'invalidHookArgument'}],
+                filename: file('too-many-arguments'),
+                name: 'more than hook and options'
             }
         ],
         ruleName: 'cypress-mount-hook',
         valid: []
     }));
 
-    it('reports invalid mountHooks arguments', () => cy.runRuleTester({
+    it('reports invalid cy.mountHooks arguments', () => cy.runRuleTester({
         invalid: [
             {
-                errors: [
-                    {messageId: 'invalidHookArgument'},
-                    {messageId: 'unwrappedHook'}
-                ],
-                filename: fixture('invalid-hooks-arg.tsx'),
-                name: 'invalid hooks arg'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing first then structure', () => cy.runRuleTester({
-        invalid: [
+                code: inIt('const hooks = cy.mountHooks(useA, useB);'),
+                errors: [{messageId: 'missingHooksArgs'}],
+                filename: file('hooks-without-array'),
+                name: 'hooks as separate arguments (the old command form)'
+            },
             {
-                errors: [
-                    {messageId: 'missingThenDestructure'}
-                ],
-                filename: fixture('invalid-then-destructure.tsx'),
-                name: 'missing destructure'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing first then structure for mountHooks', () => cy.runRuleTester({
-        invalid: [
+                code: inIt('const hooks = cy.mountHooks([useA]);'),
+                errors: [{messageId: 'missingHooksArgs'}],
+                filename: file('hooks-one'),
+                name: 'array with one hook'
+            },
             {
-                errors: [
-                    {messageId: 'missingThenDestructure'}
-                ],
-                filename: fixture('invalid-hooks-then-destructure.tsx'),
-                name: 'missing destructure hooks'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing mount or wrap', () => cy.runRuleTester({
-        invalid: [
+                code: inIt('const hooks = cy.mountHooks([() => {\n    const value = useA();\n\n    return value;\n}, useB]);'),
+                errors: [{messageId: 'invalidHookArgument'}, {messageId: 'unwrappedHook'}],
+                filename: file('hooks-invalid-element'),
+                name: 'arrow with more than a hook call'
+            },
             {
-                errors: [
-                    {messageId: 'missingThenWrap'},
-                    {messageId: 'missingMount'},
-                    {messageId: 'invalidFirstThenStatement'}
-                ],
-                filename: fixture('invalid-missing-mount-wrap.tsx'),
-                name: 'missing mount and wrap'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing mount or wrap for mountHooks', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'missingThenWrap'},
-                    {messageId: 'missingMount'},
-                    {messageId: 'invalidFirstThenStatement'}
-                ],
-                filename: fixture('invalid-hooks-missing-mount-wrap.tsx'),
-                name: 'missing mount and wrap hooks'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports assertions in first then', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'assertionInFirstThen'},
-                    {messageId: 'invalidFirstThenStatement'}
-                ],
-                filename: fixture('invalid-assertion-first-then.tsx'),
-                name: 'assertion in first then'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports assertions in first then for mountHooks', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'assertionInFirstThen'},
-                    {messageId: 'invalidFirstThenStatement'}
-                ],
-                filename: fixture('invalid-hooks-assertion-first-then.tsx'),
-                name: 'assertion in first then hooks'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports extra statements in first then', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'invalidFirstThenStatement'}
-                ],
-                filename: fixture('invalid-extra-statement.tsx'),
-                name: 'extra statement'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports extra statements in first then for mountHooks', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'invalidFirstThenStatement'}
-                ],
-                filename: fixture('invalid-hooks-extra-statement.tsx'),
-                name: 'extra statement hooks'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports wrap-after-mount order', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'invalidThenOrder'}
-                ],
-                filename: fixture('invalid-then-order.tsx'),
-                name: 'wrap after mount'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports wrap-after-mount order for mountHooks', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'invalidThenOrder'}
-                ],
-                filename: fixture('invalid-hooks-then-order.tsx'),
-                name: 'wrap after mount hooks'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing second then for mountHook', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'missingSecondThen'}
-                ],
-                filename: fixture('invalid-missing-second-then.tsx'),
-                name: 'missing second then'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing second then for mountHooks', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'missingSecondThen'}
-                ],
-                filename: fixture('invalid-hooks-missing-second-then.tsx'),
-                name: 'missing second then hooks'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing then after invoke for mountHook', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'missingThenAfterInvoke'}
-                ],
-                filename: fixture('invalid-missing-third-then-invoke.tsx'),
-                name: 'missing then after invoke'
-            }
-        ],
-        ruleName: 'cypress-mount-hook',
-        valid: []
-    }));
-
-    it('reports missing then after invoke for mountHooks', () => cy.runRuleTester({
-        invalid: [
-            {
-                errors: [
-                    {messageId: 'missingThenAfterInvoke'}
-                ],
-                filename: fixture('invalid-hooks-missing-third-then-invoke.tsx'),
-                name: 'missing then after invoke hooks'
+                code: inIt('const hooks = cy.mountHooks([...others, useB]);'),
+                errors: [{messageId: 'invalidHookArgument'}],
+                filename: file('hooks-spread'),
+                name: 'spread element'
             }
         ],
         ruleName: 'cypress-mount-hook',
