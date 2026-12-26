@@ -1,14 +1,10 @@
 import {ESLintUtils} from '@typescript-eslint/utils';
 
 import {
-    checkFirstThenBody,
     checkHookArguments,
-    getThenChain,
-    hasValuesInvokeInCallback,
     isHookCall,
     isItCall,
     isMountHookCall,
-    isThenCallbackValid,
     walk
 } from './utils/cypress-mount-hook-utils';
 
@@ -18,38 +14,25 @@ const createRule = ESLintUtils.RuleCreator(
     name => `https://github.com/nfqde/eslint-config-nfq/blob/master/docs/rules/${name}.md`
 );
 
-type MessageIds = 'assertionInFirstThen' | 'invalidFirstThenStatement' | 'invalidHookArgument' | 'invalidThenOrder'
-    | 'missingFirstThen' | 'missingHooksArgs' | 'missingMount' | 'missingSecondThen' | 'missingThenAfterInvoke'
-    | 'missingThenDestructure' | 'missingThenWrap' | 'unwrappedHook';
+type MessageIds = 'invalidHookArgument' | 'missingHooksArgs' | 'unwrappedHook';
 
 export const cypressMountHook = createRule<[], MessageIds>({
     defaultOptions: [],
     meta: {
-        docs: {description: 'Enforce mountHook/mountHooks usage and chaining patterns.'},
+        docs: {description: 'Enforce cy.mountHook/cy.mountHooks for every hook call in Cypress tests.'},
         messages: {
-            assertionInFirstThen: 'Do not assert in the first then; mount and alias values there instead.',
-            // eslint-disable-next-line @stylistic/max-len
-            invalidFirstThenStatement: 'Only cy.wrap(values).as("values") and cy.mount(<MockComponent />) are allowed in the first then.',
-            invalidHookArgument: 'mountHook(s) must receive a hook function or an arrow that only calls a hook.',
-            invalidThenOrder: 'Call cy.wrap(values).as("values") before cy.mount(<MockComponent />).',
-            // eslint-disable-next-line @stylistic/max-len
-            missingFirstThen: 'mountHook(s) must be chained with a first then that destructures {MockComponent, values}.',
-            missingHooksArgs: 'mountHooks must receive at least two hook arguments.',
-            missingMount: 'First then must call cy.mount with <MockComponent />.',
-            missingSecondThen: 'mountHook(s) must be chained with a second then for assertions.',
-            missingThenAfterInvoke: 'Add another then after invoke to assert updated values.',
-            missingThenDestructure: 'First then must destructure {MockComponent, values}.',
-            missingThenWrap: 'First then must call cy.wrap(values).as("values").',
-            unwrappedHook: 'Hook invocations must be wrapped by mountHook(s).'
+            invalidHookArgument: 'cy.mountHook(s) must receive a hook function or an arrow that only calls a hook.',
+            missingHooksArgs: 'cy.mountHooks must receive an array of at least two hooks, then optional options.',
+            unwrappedHook: 'Hook invocations must be wrapped by cy.mountHook(s).'
         },
         schema: [],
         type: 'suggestion'
     },
     name: 'cypress-mount-hook',
     /**
-     * Creates the ESLint rule listener configuration for this rule. It inspects `it` blocks to find hook and mount
-     * usage and reports violations of the rule’s chaining and argument requirements. It returns a listener map that
-     * ESLint will invoke during traversal to perform these checks.
+     * Creates the ESLint rule listener configuration for this rule. It inspects `it` blocks to find hook calls and
+     * `cy.mountHook`/`cy.mountHooks` calls and reports hooks that are called outside of them and invalid arguments.
+     * It returns a listener map that ESLint will invoke during traversal to perform these checks.
      *
      * @param context The ESLint rule context used for reporting and source inspection.
      * @returns The rule listener object that handles AST traversal.
@@ -62,32 +45,32 @@ export const cypressMountHook = createRule<[], MessageIds>({
     create(context) {
         return {
             /**
-             * Handles `CallExpression` nodes by validating `it` blocks for correct hook wrapping, mount usage, and then
-             * chaining patterns. It walks the callback body to collect hook and mount calls, checks argument validity,
-             * and reports rule violations with precise message identifiers. It also enforces the expected ordering and
-             * presence of `then` callbacks to keep the mount flow consistent and safe.
+             * Handles `CallExpression` nodes by validating `it` blocks. It walks the callback body to collect hook
+             * calls and `cy.mountHook(s)` calls, checks the arguments of every mount call and reports every hook call
+             * that is not the hook call of an accepted mount argument.
              *
              * @param node The call expression node currently being visited by the ESLint traversal.
              *
              * @example
              * ```tsx
-             * it('mounts hooks', () => {
-             *     mountHook(useMyHook).then(({MockComponent, values}) => {
-             *         cy.wrap(values).as('values');
-             *         cy.mount(<MockComponent />);
-             *     }).then(() => {
-             *         cy.get('@values').should('exist');
-             *     });
+             * it('counts', () => {
+             *     const counter = cy.mountHook(useCounter);
+             *
+             *     counter().its('current').its('count').should('equal', 0);
              * });
              * ```
              */
-            // eslint-disable-next-line complexity
             CallExpression(node) {
                 if (!isItCall(node)) {
                     return;
                 }
 
                 const callback = node.arguments[1];
+
+                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+                if (!callback) {
+                    return;
+                }
 
                 if (callback.type !== 'ArrowFunctionExpression' && callback.type !== 'FunctionExpression') {
                     return;
@@ -118,7 +101,6 @@ export const cypressMountHook = createRule<[], MessageIds>({
                         invalidHookArgument: 'invalidHookArgument',
                         missingHooksArgs: 'missingHooksArgs'
                     });
-                    const hasHookArgErrors = result.errors.length > 0;
 
                     for (const error of result.errors) {
                         context.report({
@@ -129,106 +111,6 @@ export const cypressMountHook = createRule<[], MessageIds>({
 
                     for (const hookCall of result.allowedHookCalls) {
                         allowedHookCalls.add(hookCall);
-                    }
-
-                    const thens = getThenChain(mountCall);
-                    const firstThen = thens[0];
-
-                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                    if (!firstThen) {
-                        context.report({
-                            messageId: 'missingFirstThen',
-                            node: mountCall
-                        });
-                        continue;
-                    }
-
-                    const validCallback = isThenCallbackValid(firstThen.arguments[0]);
-
-                    if (!validCallback) {
-                        context.report({
-                            messageId: 'missingThenDestructure',
-                            node: firstThen
-                        });
-                        continue;
-                    }
-
-                    const {
-                        hasAssertion,
-                        hasInvalidOrder,
-                        hasInvalidStatement,
-                        hasMount,
-                        hasWrap
-                    } = checkFirstThenBody(validCallback);
-
-                    if (!hasWrap) {
-                        context.report({
-                            messageId: 'missingThenWrap',
-                            node: validCallback
-                        });
-                    }
-
-                    if (!hasMount) {
-                        context.report({
-                            messageId: 'missingMount',
-                            node: validCallback
-                        });
-                    }
-
-                    if (hasAssertion) {
-                        context.report({
-                            messageId: 'assertionInFirstThen',
-                            node: validCallback
-                        });
-                    }
-
-                    if (hasInvalidStatement) {
-                        context.report({
-                            messageId: 'invalidFirstThenStatement',
-                            node: validCallback
-                        });
-                    }
-
-                    if (hasInvalidOrder) {
-                        context.report({
-                            messageId: 'invalidThenOrder',
-                            node: validCallback
-                        });
-                    }
-
-                    const firstThenValid = hasWrap
-                        && hasMount
-                        && !hasAssertion
-                        && !hasInvalidStatement
-                        && !hasInvalidOrder;
-
-                    if (hasHookArgErrors || !firstThenValid) {
-                        continue;
-                    }
-
-                    const secondThen = thens[1];
-
-                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                    if (!secondThen) {
-                        context.report({
-                            messageId: 'missingSecondThen',
-                            node: mountCall
-                        });
-                        continue;
-                    }
-
-                    const secondCallback = secondThen.arguments[0];
-
-                    if (
-                        secondCallback.type === 'ArrowFunctionExpression'
-                        || secondCallback.type === 'FunctionExpression'
-                    ) {
-                        if (hasValuesInvokeInCallback(secondCallback) && !thens[2]) {
-                            context.report({
-                                messageId: 'missingThenAfterInvoke',
-                                node: secondThen
-                            });
-                        }
                     }
                 }
 

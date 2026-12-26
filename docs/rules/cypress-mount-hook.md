@@ -3,26 +3,25 @@ title: @nfq/cypress-mount-hook
 rule_type: suggestion
 ---
 
-Enforces a consistent `cy.mountHook` / `cy.mountHooks` usage pattern inside Cypress `it` blocks.
+Enforces that hooks in Cypress tests are only called through `cy.mountHook` / `cy.mountHooks` inside `it` blocks.
+`cy.mountHook` and `cy.mountHooks` are synchronous functions on `cy` that mount the hooks and return a getter for their values.
 
 ## Rule Details
 
-Hook calls must be wrapped by `cy.mountHook` or `cy.mountHooks`.
+Every hook call (`use…`) inside an `it` callback must be the hook of a `cy.mountHook` or `cy.mountHooks` call.
 
 Accepted forms:
 
 ```ts
 cy.mountHook(useMyHook)
-cy.mountHook(() => useMyHook('arg'))
-cy.mountHooks(useA, useB)
-cy.mountHooks(() => useA(), () => useB('x'))
+cy.mountHook(() => useMyHook('arg'), {observe: true})
+cy.mountHooks([useA, useB])
+cy.mountHooks([() => useA(), () => useB('x')], {wrapperProps: {path: '/'}})
 ```
 
-The first `.then` must destructure `{MockComponent, values}`, call `cy.wrap(values).as('values')`, and then mount the `MockComponent`.
-Only those two statements are allowed in the first `.then`.
-
-The second `.then` is required for assertions.
-If the second `.then` uses `cy.get('@values').its('current').invoke(...)`, a third `.then` is required to assert updated values.
+- `cy.mountHook(hook, options?)` takes one hook: a hook passed by name or an arrow that only calls a hook.
+- `cy.mountHooks([hooks], options?)` takes an array literal with at least two such hooks.
+- The options are not checked.
 
 Examples of **incorrect** code for this rule:
 
@@ -32,16 +31,23 @@ Examples of **incorrect** code for this rule:
 it('bad', () => {
     const value = useMyHook();
 
-    cy.mountHook(() => useMyHook()).then(() => {});
+    cy.wrap(value).should('exist');
 });
 ```
 
 ```ts
 it('bad', () => {
-    cy.mountHook(() => useMyHook()).then(({MockComponent, values}) => {
-        cy.mount(<MockComponent />);
-        expect(values.current).to.equal('x');
+    const value = cy.mountHook(() => {
+        const result = useMyHook('a');
+
+        return result;
     });
+});
+```
+
+```ts
+it('bad', () => {
+    const hooks = cy.mountHooks(useA, useB);
 });
 ```
 
@@ -53,23 +59,17 @@ Examples of **correct** code for this rule:
 
 ```ts
 it('good', () => {
-    cy.mountHook(() => useMyHook('x')).then(({MockComponent, values}) => {
-        cy.wrap(values).as('values');
-        cy.mount(<MockComponent />);
-    }).then(() => {
-        cy.get('@values').its('current').should('eq', 'x');
-    });
+    const counter = cy.mountHook(useCounter);
+
+    counter().its('current').its('count').should('equal', 0);
+    counter().its('current').invoke('increment');
+    counter().its('current').its('count').should('equal', 1);
 });
 
 it('good', () => {
-    cy.mountHook(() => useMyHook('x')).then(({MockComponent, values}) => {
-        cy.wrap(values).as('values');
-        cy.mount(<MockComponent />);
-    }).then(() => {
-        cy.get('@values').its('current').invoke('setValue', 'y');
-    }).then(() => {
-        cy.get('@values').its('current').should('eq', 'y');
-    });
+    const hooks = cy.mountHooks([() => useDebounce(callback, 500), () => useReducer(count => count + 1, 0)]);
+
+    hooks().its('current').its('1').its('0').should('equal', 0);
 });
 ```
 
