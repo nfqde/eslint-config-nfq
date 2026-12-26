@@ -2,6 +2,7 @@ import {componentFileStructure} from './component-file-structure';
 import {componentSingleHook} from './component-single-hook';
 import {cypressMountHook} from './cypress-mount-hook';
 import {hexagonalDependencyDirection} from './hexagonal-dependency-direction';
+import {noAssigningReturnValues} from './no-assigning-return-values';
 import {noEmptyLinesInObjects} from './no-empty-lines-in-objects';
 import {noEmptyLinesInTypes} from './no-empty-lines-in-types';
 import {noMagicNumbers} from './no-magic-numbers';
@@ -18,6 +19,7 @@ export const customRules = {
         'component-single-hook': componentSingleHook,
         'cypress-mount-hook': cypressMountHook,
         'hexagonal-dependency-direction': hexagonalDependencyDirection,
+        'no-assigning-return-values': noAssigningReturnValues,
         'no-empty-lines-in-objects': noEmptyLinesInObjects,
         'no-empty-lines-in-types': noEmptyLinesInTypes,
         'no-magic-numbers': noMagicNumbers,
