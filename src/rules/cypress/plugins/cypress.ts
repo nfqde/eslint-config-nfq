@@ -1,6 +1,6 @@
 export const cypress = {
     'cypress/assertion-before-screenshot': 'error',
-    'cypress/no-assigning-return-values': 'error',
+    'cypress/no-assigning-return-values': 'off',
     'cypress/no-async-before': 'error',
     'cypress/no-async-tests': 'error',
     'cypress/no-chained-get': 'error',
