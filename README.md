@@ -91,7 +91,7 @@ All custom rules live under the `@nfq` namespace.
 | --- | --- |
 | [@nfq/component-file-structure](docs/rules/component-file-structure.md) | Enforce React component file layout, displayName assignment, and named exports. |
 | [@nfq/component-single-hook](docs/rules/component-single-hook.md) | Allow at most one hook call plus guard clauses and returns in component bodies. |
-| [@nfq/cypress-mount-hook](docs/rules/cypress-mount-hook.md) | Enforce cy.mountHook(s) usage and required then chaining in Cypress tests. Off in the shared config; enable it in a project that still uses the `cy.mountHook(s)` commands. |
+| [@nfq/cypress-mount-hook](docs/rules/cypress-mount-hook.md) | Enforce that hooks in Cypress tests are only called through `cy.mountHook(hook, options?)` / `cy.mountHooks([hooks], options?)`. |
 | [@nfq/hexagonal-dependency-direction](docs/rules/hexagonal-dependency-direction.md) | Enforce hexagonal dependency direction and boundary-specific imports. |
 | [@nfq/no-assigning-return-values](docs/rules/no-assigning-return-values.md) | Disallow assigning return values of `cy` calls, with an `allow` list for synchronous `cy` functions. Replaces `cypress/no-assigning-return-values` in the shared config, which allows `mountHook` and `mountHooks`. |
 | [@nfq/no-empty-lines-in-objects](docs/rules/no-empty-lines-in-objects.md) | Disallow empty lines inside object literals. |
