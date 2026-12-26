@@ -3,6 +3,7 @@
 import './commands';
 
 export interface RuleTestCase {
+    code?: string;
     errors?: {messageId: string}[];
     filename: string;
     name?: string;

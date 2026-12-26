@@ -8,6 +8,7 @@ import {componentFileStructure} from '../../src/rules/custom/component-file-stru
 import {componentSingleHook} from '../../src/rules/custom/component-single-hook';
 import {cypressMountHook} from '../../src/rules/custom/cypress-mount-hook';
 import {hexagonalDependencyDirection} from '../../src/rules/custom/hexagonal-dependency-direction';
+import {noAssigningReturnValues} from '../../src/rules/custom/no-assigning-return-values';
 import {noEmptyLinesInObjects} from '../../src/rules/custom/no-empty-lines-in-objects';
 import {noEmptyLinesInTypes} from '../../src/rules/custom/no-empty-lines-in-types';
 import {noMagicNumbers} from '../../src/rules/custom/no-magic-numbers';
@@ -34,6 +35,7 @@ const ruleMap = {
     'component-single-hook': componentSingleHook,
     'cypress-mount-hook': cypressMountHook,
     'hexagonal-dependency-direction': hexagonalDependencyDirection,
+    'no-assigning-return-values': noAssigningReturnValues,
     'no-empty-lines-in-objects': noEmptyLinesInObjects,
     'no-empty-lines-in-types': noEmptyLinesInTypes,
     'no-magic-numbers': noMagicNumbers,
